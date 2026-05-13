@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// Таблица 1: Владелец расписания (Ты или твой друг)
+model User {
+  id             String    @id @default(uuid())
+  email          String    @unique
+  name           String
+  workStartTime  String    @default("09:00") // Начало рабочего дня
+  workEndTime    String    @default("18:00") // Конец
+  
+  services       Service[] // Связь: у одного юзера много услуг
+}
+
+// Таблица 2: Процедуры (Например: "Массаж лица", "Чистка")
+model Service {
+  id           String        @id @default(uuid())
+  name         String
+  durationMins Int           @default(60) // Длительность в минутах
+  price        Float?        // Цена (опционально)
+  
+  userId       String
+  user         User          @relation(fields: [userId], references: [id])
+  
+  appointments Appointment[] // Связь: на одну услугу много записей
+}
+
+// Таблица 3: Сами записи в календаре
+model Appointment {
+  id          String   @id @default(uuid())
+  clientName  String   // Имя того, кто записался
+  startTime   DateTime // Точное время начала
+  endTime     DateTime // Точное время конца
+  
+  serviceId   String
+  service     Service  @relation(fields: [serviceId], references: [id])
+}
